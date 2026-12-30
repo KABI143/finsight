@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<div class="card auth"><h1>Edit entry</h1>
+<form method="post"><input type="hidden" name="token" value="{{ session.token }}">
+<label>Amount (₹)<input type="number" name="amount" min="0.01" step="0.01" value="{{ amount }}" required></label>
+<label>Category / Source<input name="label" maxlength="30" value="{{ label }}" required></label>
+<label>Date<input type="date" name="day" value="{{ day }}" required></label>
+<button name="save">Save changes</button>
+<button name="delete" formnovalidate onclick="return confirm('Delete this entry?')" style="background:#b3263e;border-color:#b3263e">Delete</button>
+</form><a href="/">Cancel</a></div>{% endblock %}

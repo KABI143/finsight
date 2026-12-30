@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<div class="split"><div class="brand"><h2>Know where your money goes.</h2><p>Track expenses, see spending by category and spot unusual transactions.</p></div>
+<div class="form">
+<h1>{{ "Create your account" if register else "Welcome back" }}</h1>
+<form method="post">
+<input type="hidden" name="token" value="{{ session.token }}">
+{% if register %}<label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg> Full name<input name="name" required></label>{% endif %}
+<label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg> Email<input type="email" name="email" required></label>
+<label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V8a4 4 0 018 0v3"/></svg> Password<input type="password" name="password" minlength="6" required></label>
+{% if register %}<label>Confirm password<input type="password" name="confirm" minlength="6" required></label>{% endif %}
+<label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" style="width:auto;margin:0" onchange="this.form.querySelectorAll('[name=password],[name=confirm]').forEach(i=>i.type=this.checked?'text':'password')">Show password</label>
+<button>{{ "Create account" if register else "Log in" }}</button>
+</form>
+<a href="{{ '/login' if register else '/register' }}">{{ "Already have an account? Log in" if register else "New user? Create an account" }}</a>
+</div></div>
+{% endblock %}

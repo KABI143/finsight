@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% block body %}
+<h1>Hello, {{ session.name }}</h1>
+<div class="stats">
+<div class="card hero"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10M7 9h10M7 5c8 0 8 9 0 9l8 6"/></svg> Total expenses<strong>₹{{ "{:,.0f}".format(total) }}</strong></div>
+<div class="card"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> Transactions<strong>{{ items|length }}</strong></div>
+<div class="card"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg> Top category<strong>{{ totals[0].category if totals else "None yet" }}</strong></div>
+</div>
+<div class="card"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>AI fraud check</h2><p>{{ ai }}</p></div>
+<div class="grid">
+<div class="card"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add expense</h2>
+<form method="post">
+<input type="hidden" name="token" value="{{ session.token }}">
+<label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10M7 9h10M7 5c8 0 8 9 0 9l8 6"/></svg> Amount (₹)<input type="number" name="amount" min="0.01" step="0.01" required></label>
+<fieldset><legend>Category</legend><div class="chips">
+{% set paths=['M6 3v7a3 3 0 006 0V3M9 3v18M17 3c-3 3-3 9 0 10v8', 'M4 8h16l-2 12H6zM9 8l3-5 3 5', 'M3 11l9-8 9 8M5 10v11h14V10', 'M5 16V7a3 3 0 013-3h8a3 3 0 013 3v9zM5 11h14M8 19h.01M16 19h.01', 'M5 8h14v13H5zM9 8a3 3 0 016 0', 'M9 18h6M10 21h4M8 14a6 6 0 118 0l-1 2H9z', 'M7 3h10v18H7zM11 18h2', 'M12 20S3 14 3 8a4.5 4.5 0 019-2 4.5 4.5 0 019 2c0 6-9 12-9 12z', 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5', 'M4 5h16v14H4zM10 9l5 3-5 3z', 'M3 9l9-6 9 6M5 10v8M12 10v8M19 10v8M3 21h18', 'M5 12h.01M12 12h.01M19 12h.01'] %}
+{% for c in categories %}<label class="chip"><input type="radio" name="category" value="{{ c }}" {{ "checked" if loop.first }} onchange="var i=this.form.custom;i.parentNode.hidden=this.value!=='Other';i.required=this.value==='Other'"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ paths[loop.index0] }}"/></svg>{{ c }}</span></label>{% endfor %}
+</div></fieldset>
+<label hidden>Type your category<input name="custom" maxlength="30"></label>
+<label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 11h16M8 3v5M16 3v5"/></svg> Date<input type="date" name="spent_on" value="{{ today }}" required></label>
+<label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18"/></svg> Payment method<select name="mode">{% for m in modes %}<option>{{ m }}</option>{% endfor %}</select></label>
+<label>What was it for?<input name="note" maxlength="60" placeholder="e.g. Lunch with friends"></label>
+<button>Save expense</button>
+</form></div>
+<div class="card"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Spending by category</h2>
+{% if totals %}{% set colors=["#4650a8","#14a89a","#f2a93b","#e0607e","#7a5cd6","#8a91a8","#2f9e62","#c2410c","#0e7490","#a3429b","#8d6e3f","#3b82c4"] %}{% set ns=namespace(at=0,parts=[]) %}{% for r in totals %}{% set end=ns.at+r.t/total*100 %}{% set ns.parts=ns.parts+[colors[loop.index0 % 12]~" "~ns.at~"% "~end~"%"] %}{% set ns.at=end %}{% endfor %}<div class="donut" role="img" aria-label="Spending share by category" style="background:conic-gradient({{ ns.parts|join(",") }})"></div>{% endif %}
+{% for r in totals %}<div class="row"><span>{{ r.category }}</span><b>₹{{ "{:,.2f}".format(r.t) }}</b></div><div class="bar"><i style="background:{{ colors[loop.index0 % 12] }};width:{{ (r.t / total * 100)|round }}%"></i></div>
+{% else %}<p>Add an expense to see your spending breakdown.</p>{% endfor %}
+</div>
+</div>
+<div class="grid">
+<div class="card"><h2>Add income</h2><form method="post" action="/income"><input type="hidden" name="token" value="{{ session.token }}">
+<label>Amount (₹)<input type="number" name="amount" min="1" step="0.01" required></label>
+<label>Source<select name="source"><option>Salary</option><option>Freelance</option><option>Pocket money</option><option>Other</option></select></label>
+<label>Date<input type="date" name="got_on" value="{{ today }}" required></label>
+<button>Save income</button></form></div>
+<div class="card"><h2>Savings and budget</h2>
+<p>This month: income ₹{{ "{:,.0f}".format(earned) }}, spent ₹{{ "{:,.0f}".format(spent) }}</p>
+{% for t in tips %}<p>{{ t }}</p>{% endfor %}
+<form method="post" action="/budget"><input type="hidden" name="token" value="{{ session.token }}">
+<label>Monthly limit (₹)<input type="number" name="lim" min="0" value="{{ saved_budget.lim if saved_budget else '' }}"></label>
+<label>Savings goal (₹)<input type="number" name="goal" min="0" value="{{ saved_budget.goal if saved_budget else '' }}"></label>
+<button>Save budget</button></form></div>
+</div>
+<div class="card scroll"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Transaction history</h2>
+<table><tr><th>Date</th><th>Category</th><th>Spent for</th><th>Method</th><th>Amount</th><th></th></tr>
+{% for e in items %}<tr><td>{{ e.spent_on }}</td><td><span class="tagb">{{ e.category }}</span></td><td>{{ e.note or "-" }}</td><td>{{ e.mode }}</td><td>₹{{ "{:,.2f}".format(e.amount) }}</td><td><a href="/edit/expense/{{ e.id }}">Edit</a></td></tr>
+{% else %}<tr><td colspan="6">No transactions yet.</td></tr>{% endfor %}
+</table></div>
+<div class="card scroll"><h2>Income history</h2>
+<table><tr><th>Date</th><th>Source</th><th>Amount</th><th></th></tr>
+{% for i in incomes %}<tr><td>{{ i.got_on }}</td><td>{{ i.source }}</td><td>₹{{ "{:,.2f}".format(i.amount) }}</td><td><a href="/edit/income/{{ i.id }}">Edit</a></td></tr>
+{% else %}<tr><td colspan="4">No income added yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

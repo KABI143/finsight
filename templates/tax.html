@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<div class="card auth"><h1>Tax estimate</h1><p>Tax Year 2026-27, age below 60.</p>
+<form method="post"><input type="hidden" name="token" value="{{ session.token }}">
+<label>Yearly income (₹)<input type="number" name="income" min="1" required></label>
+<label>Regime<select name="regime"><option value="new">New</option><option value="old">Old</option></select></label>
+<label>Deductions, old regime only (₹)<input type="number" name="deductions" min="0"></label>
+<label style="display:flex;gap:8px"><input type="checkbox" name="salaried" checked style="width:auto">Salaried</label>
+<button>Calculate tax</button></form>
+{% if result is not none %}<h2>Estimated tax: ₹{{ "{:,}".format(result) }}</h2>{% endif %}
+</div>{% endblock %}
